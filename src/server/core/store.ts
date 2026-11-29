@@ -440,3 +440,12 @@ export const markPosted = async (date: string): Promise<void> => {
   await redis.set(key, '1');
   await redis.expire(key, DAY_TTL_SECONDS);
 };
+
+/**
+ * Release a claim made by markPosted. Used when the post creation that
+ * followed the claim fails, so a later run (or a moderator) can still
+ * post that day instead of the day staying blocked with no post.
+ */
+export const unmarkPosted = async (date: string): Promise<void> => {
+  await redis.del(postedKey(date));
+};

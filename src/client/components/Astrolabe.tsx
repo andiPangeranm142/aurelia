@@ -229,8 +229,12 @@ export const Astrolabe = ({
               data-ring={ring}
               data-testid={`ring-${ring}`}
               tabIndex={interactive && !isLocked ? 0 : -1}
-              role="button"
+              role="slider"
               aria-label={`${RING_LABELS[ring] ?? `Ring ${ring + 1}`} — ${GLYPH_LABELS[currentGlyph]} under the marker. Drag to rotate, or use arrow keys to nudge.`}
+              aria-valuemin={0}
+              aria-valuemax={STEPS_PER_RING - 1}
+              aria-valuenow={positions[ring] ?? 0}
+              aria-valuetext={`${GLYPH_LABELS[currentGlyph]} under the marker`}
               onPointerDown={handlePointerDown(ring)}
               onPointerMove={handlePointerMove}
               onPointerUp={finishDrag}
@@ -301,7 +305,7 @@ export const Astrolabe = ({
                           fill="none"
                           stroke={
                             isLocked
-                              ? '#f2d57e'
+                              ? '#0B1026'
                               : isTop
                                 ? '#f2d57e'
                                 : '#d4af37'
@@ -331,58 +335,88 @@ export const Astrolabe = ({
         />
       </svg>
 
-      {/* Tap-to-nudge controls, one row per ring */}
-      <div className="mx-auto mt-2 flex w-full max-w-[340px] flex-col gap-2 sm:max-w-[420px]">
-        {RADII.map((_, ring) => {
-          const isLocked = locked[ring] === true;
-          const currentGlyph = glyphAtPosition(positions[ring]);
-          const targetGlyph = target[ring] ?? 'sun';
-          return (
-            <div
-              key={ring}
-              className="flex items-center justify-between gap-2 rounded-xl border border-track bg-panel px-2 py-1.5"
-            >
-              <button
-                type="button"
-                data-testid={`nudge-${ring}-left`}
-                aria-label={`Rotate ${RING_LABELS[ring] ?? `ring ${ring + 1}`} one step counter-clockwise`}
-                disabled={!interactive || isLocked}
-                onClick={() => onNudge(ring, -1)}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-brass text-2xl text-gold transition hover:bg-track active:scale-95 disabled:cursor-default disabled:opacity-30"
+      {/* Tap-to-nudge controls, one row per ring. Shown only while the
+          instrument is interactive — the finished screen shows the
+          completed astrolabe with no disabled controls. */}
+      {interactive ? (
+        <div className="mx-auto mt-2 flex w-full max-w-[340px] flex-col gap-2 sm:max-w-[420px]">
+          {RADII.map((_, ring) => {
+            const isLocked = locked[ring] === true;
+            const currentGlyph = glyphAtPosition(positions[ring]);
+            const targetGlyph = target[ring] ?? 'sun';
+            return (
+              <div
+                key={ring}
+                className="flex items-center justify-between gap-2 rounded-xl border border-track bg-panel px-2 py-1.5"
               >
-                ‹
-              </button>
-              <span className="flex min-w-0 flex-1 items-center justify-center gap-2 text-center">
-                <GlyphIcon
-                  glyph={currentGlyph}
-                  className="h-6 w-6 shrink-0 text-gold"
-                />
-                <span className="truncate font-body text-lg leading-tight text-ivory">
-                  {RING_LABELS[ring] ?? `Ring ${ring + 1}`}
-                  {isLocked ? (
-                    <span className="text-bright-gold"> · Locked</span>
-                  ) : (
-                    <span className="text-muted">
-                      {' '}
-                      → {GLYPH_LABELS[targetGlyph]}
-                    </span>
-                  )}
+                <button
+                  type="button"
+                  data-testid={`nudge-${ring}-left`}
+                  aria-label={`Rotate ${RING_LABELS[ring] ?? `ring ${ring + 1}`} one step counter-clockwise`}
+                  disabled={!interactive || isLocked}
+                  onClick={() => onNudge(ring, -1)}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-brass text-gold transition hover:bg-track active:scale-95 disabled:cursor-default disabled:opacity-30"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="h-6 w-6"
+                  >
+                    <path
+                      d="M15 5l-7 7 7 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <span className="flex min-w-0 flex-1 items-center justify-center gap-2 text-center">
+                  <GlyphIcon
+                    glyph={currentGlyph}
+                    className="h-6 w-6 shrink-0 text-gold"
+                  />
+                  <span className="truncate font-body text-lg leading-tight text-ivory">
+                    {RING_LABELS[ring] ?? `Ring ${ring + 1}`}
+                    {isLocked ? (
+                      <span className="text-bright-gold"> · Locked</span>
+                    ) : (
+                      <span className="text-muted">
+                        {' '}
+                        → {GLYPH_LABELS[targetGlyph]}
+                      </span>
+                    )}
+                  </span>
                 </span>
-              </span>
-              <button
-                type="button"
-                data-testid={`nudge-${ring}-right`}
-                aria-label={`Rotate ${RING_LABELS[ring] ?? `ring ${ring + 1}`} one step clockwise`}
-                disabled={!interactive || isLocked}
-                onClick={() => onNudge(ring, 1)}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-brass text-2xl text-gold transition hover:bg-track active:scale-95 disabled:cursor-default disabled:opacity-30"
-              >
-                ›
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <button
+                  type="button"
+                  data-testid={`nudge-${ring}-right`}
+                  aria-label={`Rotate ${RING_LABELS[ring] ?? `ring ${ring + 1}`} one step clockwise`}
+                  disabled={!interactive || isLocked}
+                  onClick={() => onNudge(ring, 1)}
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-brass text-gold transition hover:bg-track active:scale-95 disabled:cursor-default disabled:opacity-30"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="h-6 w-6"
+                  >
+                    <path
+                      d="M9 5l7 7-7 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : undefined}
     </div>
   );
 };

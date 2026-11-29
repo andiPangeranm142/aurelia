@@ -302,6 +302,12 @@ export const App = () => {
               onNudge={handleNudge}
             />
 
+            {moves === 0 ? (
+              <p className="text-center font-body text-lg italic text-muted">
+                Drag each ring until its glyph meets the golden marker.
+              </p>
+            ) : undefined}
+
             {/* Moves + timer */}
             <div className="flex items-center justify-center gap-4 text-center font-body text-lg text-ivory">
               <span>
@@ -326,12 +332,6 @@ export const App = () => {
                 </strong>
               </span>
             </div>
-
-            {moves === 0 ? (
-              <p className="text-center font-body text-lg italic text-muted">
-                Drag each ring until its glyph meets the golden marker.
-              </p>
-            ) : undefined}
 
             {today.anonymous ? (
               <p className="text-center font-body text-base text-muted">
@@ -390,10 +390,10 @@ export const App = () => {
           </section>
         ) : undefined}
 
-        {/* Stats */}
+        {/* Stats — plain rows, not a dashboard of tiles. */}
         <section
           aria-label="Your stats"
-          className="grid grid-cols-3 gap-2 text-center"
+          className="rounded-2xl border border-track bg-panel/60 px-4 py-1"
         >
           {[
             { label: 'Games', value: String(stats.gamesPlayed) },
@@ -408,14 +408,12 @@ export const App = () => {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-2xl border border-track bg-panel/60 px-2 py-3"
+              className="flex items-center justify-between gap-4 border-b border-track/60 py-2 font-body text-lg last:border-b-0"
             >
-              <p className="font-display text-xl font-bold tabular-nums text-bright-gold">
+              <span className="text-muted">{stat.label}</span>
+              <span className="font-display font-bold tabular-nums text-bright-gold">
                 {stat.value}
-              </p>
-              <p className="font-body text-base leading-tight text-muted">
-                {stat.label}
-              </p>
+              </span>
             </div>
           ))}
         </section>

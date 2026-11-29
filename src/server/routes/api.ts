@@ -582,9 +582,13 @@ api.get('/splash', async (c) => {
       score: undefined,
       topScore,
       totalPlayers,
+      streak: 0,
     });
   }
-  const record = await getPlay(user.userId, date);
+  const [record, streak] = await Promise.all([
+    getPlay(user.userId, date),
+    getStreak(user.userId),
+  ]);
   const played = record?.finished ?? false;
   return c.json<SplashResponse>({
     type: 'splash',
@@ -594,5 +598,6 @@ api.get('/splash', async (c) => {
     score: played ? record?.score : undefined,
     topScore,
     totalPlayers,
+    streak: streak.current,
   });
 });

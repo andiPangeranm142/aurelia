@@ -59,6 +59,12 @@ export const Splash = () => {
           </p>
         ) : undefined}
 
+        {data !== undefined && data.streak > 0 ? (
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-brass bg-panel px-4 py-1.5 font-display text-xs font-bold tracking-widest text-gold">
+            ✦ {data.streak}-DAY STREAK
+          </p>
+        ) : undefined}
+
         {played ? (
           <div className="flex animate-fade-in flex-col items-center gap-1">
             <p className="font-display text-lg font-bold text-ivory">

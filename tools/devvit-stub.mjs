@@ -51,6 +51,11 @@ export const redis = {
   set: async (key, value) => {
     strings.set(key, value);
   },
+  del: async (...keys) => {
+    for (const key of keys) {
+      strings.delete(key);
+    }
+  },
   expire: async (_key, _seconds) => {
     // No-op in playtest: process lifetime is short.
   },

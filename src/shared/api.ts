@@ -168,6 +168,8 @@ export type SplashResponse = {
   score: number | undefined;
   topScore: number | undefined;
   totalPlayers: number;
+  /** Current consecutive-day streak (0 for anonymous players). */
+  streak: number;
 };
 
 export type ErrorResponse = {

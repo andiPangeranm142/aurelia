@@ -10,7 +10,6 @@ import type {
   SolveRequest,
   SolveResponse,
   SplashResponse,
-  StatsResponse,
   StreakLeaderboardResponse,
   TodayResponse,
   YesterdayResponse,
@@ -71,9 +70,6 @@ export const fetchLeaderboard = (): Promise<LeaderboardResponse> =>
 
 export const fetchStreakLeaderboard = (): Promise<StreakLeaderboardResponse> =>
   requestJson<StreakLeaderboardResponse>('/api/leaderboard/streaks');
-
-export const fetchStats = (): Promise<StatsResponse> =>
-  requestJson<StatsResponse>('/api/stats');
 
 export const fetchYesterday = (): Promise<YesterdayResponse> =>
   requestJson<YesterdayResponse>('/api/yesterday');

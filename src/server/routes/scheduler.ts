@@ -4,6 +4,10 @@
  * `daily-post` runs on a cron (00:00 UTC) and creates the day's game post.
  * It is idempotent: a posted:{date} marker in Redis makes a second run for
  * the same day a no-op, so retries and overlapping runs cannot double-post.
+ * The marker is claimed BEFORE createPost: marking after the post meant a
+ * failure between the two left the day unmarked, and the next run posted
+ * a second time. A failed create releases the claim (unmarkPosted), so a
+ * later run can still post that day.
  *
  * The handler always answers 200 with an empty TaskResponse — a failed post
  * creation is logged, not retried by the scheduler.
@@ -12,7 +16,7 @@ import { Hono } from 'hono';
 import type { TaskRequest, TaskResponse } from '@devvit/web/server';
 import { utcDateString } from '../../shared/game';
 import { createPost } from '../core/post';
-import { isPosted, markPosted } from '../core/store';
+import { isPosted, markPosted, unmarkPosted } from '../core/store';
 
 export const scheduler = new Hono();
 
@@ -38,8 +42,14 @@ scheduler.post('/daily-post', async (c) => {
       console.log(`Scheduler: daily post for ${date} already exists; skipping`);
       return c.json<TaskResponse>({});
     }
-    const post = await createPost();
     await markPosted(date);
+    let post;
+    try {
+      post = await createPost();
+    } catch (error) {
+      await unmarkPosted(date);
+      throw error;
+    }
     console.log(`Scheduler: created daily post ${post.id} for ${date}`);
   } catch (error) {
     console.error(
