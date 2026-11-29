@@ -224,7 +224,20 @@ export const Astrolabe = ({
           const rotation = rotationFor(ring);
           const currentGlyph = glyphAtPosition(positions[ring]);
           return (
-            <g key={ring}>
+            <g
+              key={ring}
+              data-ring={ring}
+              data-testid={`ring-${ring}`}
+              tabIndex={interactive && !isLocked ? 0 : -1}
+              role="button"
+              aria-label={`${RING_LABELS[ring] ?? `Ring ${ring + 1}`} — ${GLYPH_LABELS[currentGlyph]} under the marker. Drag to rotate, or use arrow keys to nudge.`}
+              onPointerDown={handlePointerDown(ring)}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishDrag}
+              onPointerCancel={cancelDrag}
+              onKeyDown={handleKeyDown(ring)}
+              className={isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
+            >
               {/* Ring track */}
               <circle
                 cx={CENTER}
@@ -260,17 +273,6 @@ export const Astrolabe = ({
               ) : undefined}
               {/* Rotating glyphs */}
               <g
-                data-ring={ring}
-                data-testid={`ring-${ring}`}
-                tabIndex={interactive && !isLocked ? 0 : -1}
-                role="button"
-                aria-label={`${RING_LABELS[ring] ?? `Ring ${ring + 1}`} — ${GLYPH_LABELS[currentGlyph]} under the marker. Use arrow keys to rotate.`}
-                onPointerDown={handlePointerDown(ring)}
-                onPointerMove={handlePointerMove}
-                onPointerUp={finishDrag}
-                onPointerCancel={cancelDrag}
-                onKeyDown={handleKeyDown(ring)}
-                className={isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}
                 style={{
                   transform: `rotate(${rotation}deg)`,
                   transformOrigin: '180px 180px',
