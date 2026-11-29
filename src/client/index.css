@@ -1,1 +1,138 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+  --font-body: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+
+  /* Gilded observatory palette */
+  --color-midnight: #0b1026;
+  --color-panel: #141a33;
+  --color-track: #232b4d;
+  --color-gold: #d4af37;
+  --color-brass: #c9a227;
+  --color-bright-gold: #f2d57e;
+  --color-ivory: #f5efe0;
+  --color-muted: #b9b09a;
+  --color-ember: #d96c4a;
+
+  /* Motion: one moment per screen */
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-lock-shimmer: lock-shimmer 0.6s ease-out both;
+  --animate-star-drift: star-drift 90s linear infinite;
+  --animate-spin-slow: spin-slow 1s linear infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    70% {
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Gold sweep that runs once when a ring locks. */
+  @keyframes lock-shimmer {
+    0% {
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes star-drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: -240px 120px;
+    }
+  }
+
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-midnight font-body text-ivory antialiased;
+    font-size: 18px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Starfield: two layers of tiny dots, drifting very slowly. */
+.starfield {
+  background-image:
+    radial-gradient(1px 1px at 22px 34px, rgba(245, 239, 224, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78px 96px, rgba(212, 175, 55, 0.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 130px 58px, rgba(245, 239, 224, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 180px 140px, rgba(245, 239, 224, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 240px 30px, rgba(212, 175, 55, 0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 300px 110px, rgba(245, 239, 224, 0.45) 50%, transparent 51%);
+  background-size: 340px 180px;
+  animation: var(--animate-star-drift);
+}
+
+/* Brass spinner for async loading states. */
+.brass-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid var(--color-track);
+  border-top-color: var(--color-gold);
+  animation: var(--animate-spin-slow);
+}
+
+/* Locked ring glow: a soft gold halo that fades with the shimmer. */
+.ring-locked-glow {
+  filter: drop-shadow(0 0 8px rgba(242, 213, 126, 0.75));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield,
+  .animate-lock-shimmer {
+    animation: none;
+  }
+}
