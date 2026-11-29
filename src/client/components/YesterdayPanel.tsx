@@ -67,10 +67,10 @@ export const YesterdayPanel = () => {
             void load();
           }}
         />
-      ) : data === undefined ? (
+      ) : data === undefined || data.gameNumber < 1 ? (
         <EmptyState
           title="No chart for yesterday"
-          body="Yesterday's alignment is not available yet."
+          body="The first sky arrives November 30 — yesterday there was no game yet."
         />
       ) : (
         <div className="mt-3 flex animate-fade-in flex-col items-center gap-3 text-center">

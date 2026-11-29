@@ -58,7 +58,7 @@ tools/
 
 - The speed bonus and move count are reported by the client and checked only against the day's minimum (moves below the minimum are rejected); a determined player could report slower, honest numbers are assumed.
 - The lock chime needs a user gesture and a browser with WebAudio; silence is the fallback, never an error.
-- Google Fonts (Cinzel + Cormorant Garamond) load from the network; offline, the game falls back to a serif stack and still plays.
+- Typefaces (Cinzel + Cormorant Garamond) are self-hosted via Fontsource and bundled with the app — no network font requests at runtime.
 - Light mode is intentionally not offered — the game is dark by design (a night sky).
 
 ## License

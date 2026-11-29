@@ -420,7 +420,7 @@ export const App = () => {
           ))}
         </section>
 
-        <LeaderboardPanel />
+        <LeaderboardPanel key={finished ? 'done' : 'playing'} />
         <YesterdayPanel />
 
         <footer className="pt-2 text-center font-body text-base text-muted">
