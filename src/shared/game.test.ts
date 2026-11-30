@@ -32,6 +32,7 @@ const {
   gameNumberForDate,
   getDailyPuzzle,
   glyphIndex,
+  isGameDay,
   isPerfectSolve,
   minMovesFor,
   nextStreak,
@@ -54,6 +55,15 @@ test('game numbers count up from the epoch', () => {
   assert.equal(gameNumberForDate('2026-11-30'), 1);
   assert.equal(gameNumberForDate('2026-12-01'), 2);
   assert.equal(gameNumberForDate('2026-12-30'), 31);
+});
+
+test('days before the epoch have no game', () => {
+  // Regression: the 29 Nov 2026 install created a "Game #0" post because
+  // nothing checked that the day before the epoch has no game.
+  assert.equal(gameNumberForDate('2026-11-29'), 0);
+  assert.equal(isGameDay('2026-11-29'), false);
+  assert.equal(isGameDay('2026-11-30'), true);
+  assert.equal(isGameDay('2026-12-01'), true);
 });
 
 test('daily puzzle is deterministic: same date gives the same puzzle', () => {

@@ -128,6 +128,15 @@ export const gameNumberForDate = (date: string): number => {
   return Math.floor((day - epoch) / 86_400_000) + 1;
 };
 
+/**
+ * Whether a date has a game at all. Days before the epoch have none:
+ * gameNumberForDate returns 0 (or negative) there, and no post must ever
+ * be created for them — the 29 Nov 2026 install created a "Game #0" post
+ * because nothing checked this.
+ */
+export const isGameDay = (date: string): boolean =>
+  gameNumberForDate(date) >= 1;
+
 export const glyphIndex = (glyph: GlyphId): number => GLYPHS.indexOf(glyph);
 
 /** Shortest rotation between two ring positions, in snap-steps (0-4). */

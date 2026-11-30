@@ -12,7 +12,7 @@
 import { Hono } from 'hono';
 import type { OnAppInstallRequest, TriggerResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
-import { utcDateString } from '../../shared/game';
+import { isGameDay, utcDateString } from '../../shared/game';
 import { createPost } from '../core/post';
 import { isPosted, markPosted, unmarkPosted } from '../core/store';
 
@@ -21,6 +21,19 @@ export const triggers = new Hono();
 triggers.post('/on-app-install', async (c) => {
   try {
     const date = utcDateString();
+    if (!isGameDay(date)) {
+      // Installed before the epoch: there is no game yet, so create
+      // nothing. The scheduler posts Game #1 on the epoch day. (The
+      // 29 Nov 2026 install created a "Game #0" post here.)
+      const input = await c.req.json<OnAppInstallRequest>();
+      return c.json<TriggerResponse>(
+        {
+          status: 'success',
+          message: `Before the epoch (${date} has no game); skipping (trigger: ${input.type})`,
+        },
+        200
+      );
+    }
     if (await isPosted(date)) {
       const input = await c.req.json<OnAppInstallRequest>();
       return c.json<TriggerResponse>(

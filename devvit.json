@@ -39,6 +39,11 @@
   "triggers": {
     "onAppInstall": "/internal/triggers/on-app-install"
   },
+  "permissions": {
+    "reddit": {
+      "asUser": ["SUBMIT_COMMENT"]
+    }
+  },
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build"

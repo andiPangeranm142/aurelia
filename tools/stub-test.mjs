@@ -9,6 +9,9 @@
  *    and assert exactly one post is created.
  * 3. Post-create guards — the menu and install-trigger endpoints must not
  *    create a second post for a day that already has one.
+ * 4. Pre-epoch guard — on the day before the epoch, the scheduler and the
+ *    install trigger must create NO post at all (regression: the 29 Nov
+ *    2026 install created a "Game #0" post).
  *
  * The fake clock is a Date override (see the generated preload) driven by
  * a date file the test rewrites between days — no game code is touched.
@@ -196,6 +199,33 @@ try {
     console.error('API server did not become ready in 15s');
     process.exitCode = 1;
   } else {
+    // --- 0. Pre-epoch: no post may be created before the epoch ----------
+    console.log('\n[0] Pre-epoch guard: scheduler + trigger on 2026-11-29');
+    writeFileSync(FAKE_DATE_FILE, '2026-11-29\n');
+    const preScheduler = await api('/internal/scheduler/daily-post', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'daily-post' }),
+    });
+    check(
+      'pre-epoch scheduler 200',
+      preScheduler.status === 200,
+      `got ${preScheduler.status}`
+    );
+    const preTrigger = await api('/internal/triggers/on-app-install', {
+      method: 'POST',
+      body: JSON.stringify({ type: 'onAppInstall' }),
+    });
+    check(
+      'pre-epoch install trigger 200',
+      preTrigger.status === 200,
+      `got ${preTrigger.status}`
+    );
+    check(
+      'no post created before the epoch',
+      callsOf('submitCustomPost').length === 0,
+      `got ${callsOf('submitCustomPost').length} posts`
+    );
+
     // --- 1. Three consecutive days, third day earns the Stargazer flair ---
     console.log('\n[1] Flair milestone: three consecutive days');
     for (let day = 0; day < DAYS.length; day += 1) {
