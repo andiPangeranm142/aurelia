@@ -25,6 +25,7 @@ import type {
   SplashResponse,
   StatsResponse,
   StreakLeaderboardResponse,
+  SubscribeResponse,
   TodayResponse,
   YesterdayResponse,
 } from '../../shared/api';
@@ -41,6 +42,7 @@ import {
   utcDateString,
 } from '../../shared/game';
 import { awardStreakFlair } from '../core/flair';
+import { ensurePinnedComment, PINNED_COMMENT_TEXT } from '../core/pin';
 import {
   addLeaderboardEntry,
   emptyPlayerStats,
@@ -538,14 +540,26 @@ api.post('/share-comment', async (c) => {
       type: 'share-comment',
       ok: false,
       reason: 'Log in to Reddit to share your result as a comment.',
+      commentId: undefined,
+      pinned: false,
     });
   }
   try {
-    await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+    // Best-effort: the share lands as a reply to the pinned discussion
+    // comment when one exists, and falls back to a top-level comment on
+    // the post when pinning failed — the share must never break.
+    const pinnedId = await ensurePinnedComment(postId, PINNED_COMMENT_TEXT);
+    const comment = await reddit.submitComment({
+      id: pinnedId ?? postId,
+      text,
+      runAs: 'USER',
+    });
     return c.json<ShareCommentResponse>({
       type: 'share-comment',
       ok: true,
       reason: undefined,
+      commentId: comment.id,
+      pinned: pinnedId !== undefined,
     });
   } catch (error) {
     // Never a 500: the client falls back to clipboard copy on ok:false.
@@ -556,6 +570,39 @@ api.post('/share-comment', async (c) => {
         : 'Could not post the comment.';
     return c.json<ShareCommentResponse>({
       type: 'share-comment',
+      ok: false,
+      reason,
+      commentId: undefined,
+      pinned: false,
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/subscribe — subscribe the caller to this subreddit
+// ---------------------------------------------------------------------------
+
+api.post('/subscribe', async (c) => {
+  if (!context.userId) {
+    return c.json<SubscribeResponse>({
+      type: 'subscribe',
+      ok: false,
+      reason: 'Log in to Reddit to subscribe.',
+    });
+  }
+  try {
+    await reddit.subscribeToCurrentSubreddit();
+    return c.json<SubscribeResponse>({
+      type: 'subscribe',
+      ok: true,
+      reason: undefined,
+    });
+  } catch (error) {
+    console.error('Failed to subscribe to subreddit:', error);
+    const reason =
+      error instanceof Error ? error.message : 'Could not subscribe.';
+    return c.json<SubscribeResponse>({
+      type: 'subscribe',
       ok: false,
       reason,
     });

@@ -11,6 +11,7 @@ import type {
   SolveResponse,
   SplashResponse,
   StreakLeaderboardResponse,
+  SubscribeResponse,
   TodayResponse,
   YesterdayResponse,
 } from '../../shared/api';
@@ -78,6 +79,9 @@ export const postShareComment = (
   body: ShareCommentRequest
 ): Promise<ShareCommentResponse> =>
   postJson<ShareCommentResponse>('/api/share-comment', body);
+
+export const postSubscribe = (): Promise<SubscribeResponse> =>
+  postJson<SubscribeResponse>('/api/subscribe', {});
 
 export const fetchSplash = (): Promise<SplashResponse> =>
   requestJson<SplashResponse>('/api/splash');

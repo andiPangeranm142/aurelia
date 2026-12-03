@@ -5,6 +5,7 @@
  */
 import { reddit } from '@devvit/web/server';
 import { gameNumberForDate, isGameDay, utcDateString } from '../../shared/game';
+import { ensurePinnedComment, PINNED_COMMENT_TEXT } from './pin';
 
 export const createPost = async () => {
   const date = utcDateString();
@@ -17,9 +18,21 @@ export const createPost = async () => {
     );
   }
   const gameNumber = gameNumberForDate(date);
-  return await reddit.submitCustomPost({
+  const post = await reddit.submitCustomPost({
     title: `✦ Aurelia #${gameNumber} — Align the heavens`,
     entry: 'default',
     postData: { date, gameNumber },
   });
+  // Best-effort: the discussion comment is pinned after the post exists.
+  // ensurePinnedComment never throws, and this try/catch is belt and
+  // braces — a pinning failure must never fail post creation.
+  try {
+    await ensurePinnedComment(post.id, PINNED_COMMENT_TEXT);
+  } catch (error) {
+    console.error(
+      `Failed to pin discussion comment for post ${post.id}:`,
+      error
+    );
+  }
+  return post;
 };

@@ -25,6 +25,12 @@ import { YesterdayPanel } from './YesterdayPanel';
 import { fetchToday, submitSolve, toErrorMessage } from '../lib/api';
 import { formatDate, formatDuration } from '../lib/format';
 import { playLockChime } from '../lib/sound';
+import {
+  reportAppReady,
+  reportGameEnd,
+  reportGameStart,
+  reportProgress,
+} from '../lib/telemetry';
 
 type SolveAttempt = {
   positions: number[];
@@ -46,6 +52,7 @@ export const App = () => {
   const [result, setResult] = useState<GameResult | undefined>(undefined);
   const startedAtRef = useRef<number | undefined>(undefined);
   const lastAttemptRef = useRef<SolveAttempt | undefined>(undefined);
+  const journeyEndedRef = useRef(false);
 
   const applyToday = useCallback((response: TodayResponse) => {
     setToday(response);
@@ -71,6 +78,10 @@ export const App = () => {
       setStatus('error');
     }
   }, [applyToday]);
+
+  useEffect(() => {
+    reportAppReady();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,6 +129,15 @@ export const App = () => {
           elapsedMs: attempt.elapsedMs,
           positions: attempt.positions,
         });
+        // The game ends here for both branches below: logged-in players
+        // get a persisted result, anonymous players a local one. Aurelia
+        // finishes only when solved, so win is always true. The ref guard
+        // keeps a submit retry ("Try saving again") from ending the
+        // journey twice. Use the response's score, not stale state.
+        if (!journeyEndedRef.current) {
+          journeyEndedRef.current = true;
+          reportGameEnd(true, response.score);
+        }
         if (response.result !== undefined) {
           setResult(response.result);
           if (response.stats !== undefined) {
@@ -164,6 +184,7 @@ export const App = () => {
       if (startedAtRef.current === undefined) {
         startedAtRef.current = Date.now();
         setStartedAt(startedAtRef.current);
+        reportGameStart();
       }
       const nextPositions = [...positions];
       nextPositions[ring] = newPosition;
@@ -175,6 +196,11 @@ export const App = () => {
         if (nextLocked[ring] !== true) {
           nextLocked[ring] = true;
           playLockChime();
+          reportProgress(
+            nextLocked.filter(Boolean).length / 3,
+            'ring_locked',
+            `ring_${ring}_locked`
+          );
         }
       }
       setLocked(nextLocked);

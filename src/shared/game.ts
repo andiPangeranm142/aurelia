@@ -358,6 +358,7 @@ export const buildShareText = (args: {
   if (args.streak > 1) {
     lines.push(`✦ ${args.streak}-day streak`);
   }
+  lines.push(`Can you beat ${args.moves} moves?`);
   return lines.join('\n');
 };
 

@@ -225,6 +225,7 @@ test('share text carries the game number, score, moves, and streak', () => {
   assert.ok(text.includes('450/450'));
   assert.ok(text.includes('9 moves'));
   assert.ok(text.includes('3-day streak'));
+  assert.ok(text.includes('Can you beat 9 moves?'));
   const solo = buildShareText({
     gameNumber: 2,
     score: 340,
@@ -233,6 +234,7 @@ test('share text carries the game number, score, moves, and streak', () => {
     difficulty: 'hard',
   });
   assert.ok(!solo.includes('streak'));
+  assert.ok(solo.includes('Can you beat 12 moves?'));
 });
 
 test('applyFinishedStats refreshes the snapshot streak and stats', () => {
