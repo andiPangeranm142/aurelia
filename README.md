@@ -4,7 +4,7 @@
 
 Every day at midnight UTC, the same alignment is dealt to every player — one shared sky, one shared ceremony. Drag the three brass rings of the astrolabe until each glyph meets the golden marker, watch the rings lock gold one by one, and keep your streak alive.
 
-- **App:** https://developers.reddit.com/apps/gilded-astrolabe (v0.0.3, HEAD `9d98f0f`)
+- **App:** https://developers.reddit.com/apps/gilded-astrolabe (v0.0.6)
 - **Repo:** https://github.com/andiPangeranm142/aurelia
 
 ## How to play
@@ -31,14 +31,14 @@ Every day at midnight UTC, the same alignment is dealt to every player — one s
 | Capability | Status | Evidence |
 |---|---|---|
 | Full game plays end to end | Working | Local playtest (real API router + client bundle): 420/450, 9 moves = minimum, PERFECT, Rank #1, streak 1 — `playtest/summary.json`, screenshots in `playtest/shots/` |
-| Unit tests | 15/15 pass | `npm run test:unit` |
-| Stub test (3-day streak + scheduler) | 23/23 assertions pass | `npm run test:stub` — streak 1→2→3, `setUserFlair` once with ✦ Stargazer, scheduler ×2 → 1 post |
+| Unit tests | 16/16 pass | `npm run test:unit` |
+| Stub test (3-day streak + scheduler) | 27/27 assertions pass | `npm run test:stub` — streak 1→2→3, `setUserFlair` once with ✦ Stargazer, scheduler ×2 → 1 post |
 | 50-day rotation, no repeats | PASS | `npm run verify:rotation` — 50 unique triples, split 17/17/16, day 51 repeats day 1 |
 | Typecheck / lint / build | Clean | `npx tsc --noEmit`, `npm run lint`, `npm run build` (exit 0) |
 | Zero external requests | Verified | Fonts self-hosted (Fontsource `.woff2` in `dist/client/`); no external `src=`/`href=`/`url()` in built HTML/CSS |
 | Mobile 390px | No overflow | `documentElement.scrollWidth` = 390 (game + results); astrolabe 340px; nudge buttons 44px |
 | Console errors | 0 | Full local playtest: 0 console errors, 0 page errors |
-| App uploaded | v0.0.3 | `devvit upload --version 0.0.3` (CLI exit 0); https://developers.reddit.com/apps/gilded-astrolabe |
+| App uploaded | v0.0.6 | `devvit upload` (CLI exit 0); `devvit install r/gilded_astrolabe_dev gilded-astrolabe@0.0.6` — version-update install, no uninstall; https://developers.reddit.com/apps/gilded-astrolabe |
 | Independent QA review | FIX → fixed | Fresh reviewer, 33/40 heuristics, 0× P0; all findings F2–F12 fixed in `9d98f0f` — see `../polish.md` |
 
 ## Judging Highlights
@@ -57,6 +57,7 @@ Every day at midnight UTC, the same alignment is dealt to every player — one s
 | Streaks + flair (3/7/30) | Working (stub-tested 3-day path; live award pending a real subreddit) |
 | Daily + streak leaderboards, stats, yesterday | Working |
 | Share-to-comments | Working (stub-verified; real comment pending live check) |
+| Subscribe button (daily reminders) | **Removed in v0.0.6** — the button failed live with `permission not granted for [SUBSCRIBE_TO_SUBREDDIT]` (the install's platform-side grant was stale even though `devvit.json` declares it); a reinstall to re-grant would have wiped the live Redis data, so the button was removed from the UI instead. The `/api/subscribe` route stays in the server, unused by the client. |
 | Scheduler daily post | Working (idempotent; first real run 30 Nov 00:00 UTC) |
 | Anonymous play | Working (code + unit-verified; live end-to-end pending) |
 | Public subreddit + demo post | Not yet — `r/aurelia_daily` must be created via the browser path; `devvit install` cannot create subreddits |
@@ -100,6 +101,7 @@ tools/
 - Typefaces (Cinzel + Cormorant Garamond) are self-hosted via Fontsource and bundled with the app — no network font requests at runtime.
 - Light mode is intentionally not offered — the game is dark by design (a night sky).
 - The screenshots in `playtest/shots/` show "GAME #0" (recorded 29 Nov UTC, before the 30 Nov epoch). They are replaced by a recapture once Game #1 is live (30 Nov 00:00 UTC); the Yesterday panel only fills from 1 Dec.
+- **No subscribe button (removed in v0.0.6, 4 Dec 2026).** The button failed live with `permission not granted for [SUBSCRIBE_TO_SUBREDDIT]` — the install's platform-side permission grant was stale even though `devvit.json` declares `SUBSCRIBE_TO_SUBREDDIT`. A full uninstall + reinstall would have re-granted it but wiped the live Redis data, so the button was removed from the result screen instead (`ResultScreen.tsx` only; the `/api/subscribe` route stays in the server, unused by the client). Daily reminders still reach players through the scheduled daily post.
 - Live Reddit verification (daily post, real play on the post, flair award, real share comment, anonymous play) is pending the public subreddit + a browser check; the stub test covers the same paths against the real server code.
 - v0.0.3 was accepted by the Devvit CLI; the version was not independently confirmed on the developers portal (that domain blocks text fetch). The playtest-subreddit install is still v0.0.2 until reinstalled.
 

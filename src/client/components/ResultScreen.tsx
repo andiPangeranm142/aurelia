@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import type { GameResult, GlyphId } from '../../shared/api';
 import { MAX_DAILY_SCORE } from '../../shared/game';
-import { postShareComment, postSubscribe, toErrorMessage } from '../lib/api';
+import { postShareComment, toErrorMessage } from '../lib/api';
 import { copyText } from '../lib/clipboard';
 import { formatDuration, rankLabel } from '../lib/format';
 import { notify } from '../lib/notify';
@@ -23,9 +23,6 @@ export const ResultScreen = ({ result, target, anonymous }: ResultScreenProps) =
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState(false);
   const [shareNote, setShareNote] = useState('');
-  const [subscribing, setSubscribing] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [subscribeNote, setSubscribeNote] = useState('');
   const perfect = result.moves <= result.minMoves + 3;
 
   const handleCopy = async () => {
@@ -55,28 +52,6 @@ export const ResultScreen = ({ result, target, anonymous }: ResultScreenProps) =
       notify('Could not post the comment — result copied instead');
     } finally {
       setSharing(false);
-    }
-  };
-
-  const handleSubscribe = async () => {
-    setSubscribing(true);
-    setSubscribeNote('');
-    try {
-      const response = await postSubscribe();
-      if (response.ok) {
-        setSubscribed(true);
-        notify("Subscribed! You'll be notified of each new daily post.");
-      } else {
-        const reason = response.reason ?? 'Could not subscribe.';
-        setSubscribeNote(reason);
-        notify(reason);
-      }
-    } catch (err) {
-      const message = toErrorMessage(err);
-      setSubscribeNote(message);
-      notify(message);
-    } finally {
-      setSubscribing(false);
     }
   };
 
@@ -175,26 +150,6 @@ export const ResultScreen = ({ result, target, anonymous }: ResultScreenProps) =
       </div>
       {shareNote !== '' ? (
         <p className="mt-2 text-base text-muted">{shareNote}</p>
-      ) : undefined}
-
-      {!anonymous ? (
-        <div className="mt-4 flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleSubscribe()}
-            disabled={subscribing || subscribed}
-            className="cursor-pointer rounded-full border border-brass px-6 py-3 font-display text-sm font-bold tracking-wide text-gold transition hover:bg-track active:scale-95 disabled:cursor-default disabled:opacity-50"
-          >
-            {subscribed
-              ? 'Subscribed ✓'
-              : subscribing
-                ? 'Subscribing…'
-                : '🔔 Subscribe for daily reminders'}
-          </button>
-          {subscribeNote !== '' ? (
-            <p className="text-base text-muted">{subscribeNote}</p>
-          ) : undefined}
-        </div>
       ) : undefined}
 
       <div className="mt-5">
