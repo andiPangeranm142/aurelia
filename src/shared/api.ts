@@ -50,6 +50,8 @@ export type GameResult = {
   score: number;
   moves: number;
   minMoves: number;
+  /** Server-authoritative: true when moves <= minMoves + 3 (see isPerfectSolve). */
+  perfect: boolean;
   /** Milliseconds from first interaction to the final lock. */
   timeMs: number;
   /** One entry per ring: true = locked on its target glyph. */

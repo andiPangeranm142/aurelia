@@ -150,6 +150,7 @@ export const App = () => {
             score: response.score,
             moves: response.moves,
             minMoves: response.minMoves,
+            perfect: response.perfect,
             timeMs: attempt.elapsedMs,
             grid: [true, true, true],
             rank: undefined,

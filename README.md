@@ -38,7 +38,8 @@ Every day at midnight UTC, the same alignment is dealt to every player — one s
 | Zero external requests | Verified | Fonts self-hosted (Fontsource `.woff2` in `dist/client/`); no external `src=`/`href=`/`url()` in built HTML/CSS |
 | Mobile 390px | No overflow | `documentElement.scrollWidth` = 390 (game + results); astrolabe 340px; nudge buttons 44px |
 | Console errors | 0 | Full local playtest: 0 console errors, 0 page errors |
-| App uploaded | v0.0.6 | `devvit upload` (CLI exit 0); `devvit install r/gilded_astrolabe_dev gilded-astrolabe@0.0.6` — version-update install, no uninstall; https://developers.reddit.com/apps/gilded-astrolabe |
+| App uploaded | v0.0.7 | `devvit upload` (CLI exit 0); `devvit install r/gilded_astrolabe_dev gilded-astrolabe@0.0.7` — version-update install, no uninstall; `devvit list installs` confirms `gilded_astrolabe_dev (v0.0.7)`; https://developers.reddit.com/apps/gilded-astrolabe |
+| Journeys telemetry + PERFECT pill | Fixed in v0.0.7 | `permissions.journeys: true` added to `devvit.json` (baseline `devvit logs` 12h: 8× "Denied: Journey telemetry..." 08:03–08:26 WIB; none after the 08:52 WIB install — weak evidence, no plays since; receipts need 5 Dec plays). PERFECT pill now renders from server-authoritative `GameResult.perfect` (`isPerfectSolve`, moves ≤ minMoves + 3); QA playtest: perfect solve 6/6 → pill + 425/450, non-perfect 12/6 → no pill, 300/450. |
 | Independent QA review | FIX → fixed | Fresh reviewer, 33/40 heuristics, 0× P0; all findings F2–F12 fixed in `9d98f0f` — see `../polish.md` |
 
 ## Judging Highlights

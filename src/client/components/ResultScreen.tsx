@@ -23,7 +23,7 @@ export const ResultScreen = ({ result, target, anonymous }: ResultScreenProps) =
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState(false);
   const [shareNote, setShareNote] = useState('');
-  const perfect = result.moves <= result.minMoves + 3;
+  const perfect = result.perfect;
 
   const handleCopy = async () => {
     const ok = await copyText(result.shareText);

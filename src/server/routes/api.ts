@@ -125,6 +125,7 @@ const buildResult = (args: {
   score: args.record.score,
   moves: args.record.moves,
   minMoves: args.record.minMoves,
+  perfect: isPerfectSolve(args.record.moves, args.record.minMoves),
   timeMs: args.record.timeMs,
   grid: [true, true, true],
   rank: args.rank,
