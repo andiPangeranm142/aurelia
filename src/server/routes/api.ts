@@ -470,7 +470,7 @@ api.get('/leaderboard/streaks', async (c) => {
 });
 
 // ---------------------------------------------------------------------------
-// GET /api/community — today's community solve stat (read-only aggregate)
+// GET /api/community: today's community solve stat (read-only aggregate)
 // ---------------------------------------------------------------------------
 
 api.get('/community', async (c) => {

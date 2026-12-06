@@ -398,7 +398,7 @@ export const getLeaderboardMeta = async (
 /**
  * Community solve summary for a day: finisher count + mean moves, read
  * from the daily leaderboard meta hash (one entry per finisher, written at
- * solve time). Read-only — no write path, no scoring path.
+ * solve time). Read-only. No write path, no scoring path.
  */
 export const getCommunitySolves = async (
   date: string

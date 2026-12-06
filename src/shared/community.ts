@@ -4,7 +4,7 @@
  * The server reads the per-finisher move counts from the daily leaderboard
  * meta hash (lbmeta:{date}) and summarizes them here. Pure function, so the
  * unit tests can cover the rounding without touching Redis. No scoring
- * logic lives here — the moves are recorded at solve time and only read.
+ * logic lives here. The moves are recorded at solve time and only read.
  */
 
 export type CommunitySummary = {

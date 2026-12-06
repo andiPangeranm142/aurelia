@@ -12,7 +12,7 @@
  * 4. Pre-epoch guard — on the day before the epoch, the scheduler and the
  *    install trigger must create NO post at all (regression: the 29 Nov
  *    2026 install created a "Game #0" post).
- * 5. Community solve stat — GET /api/community is 0/0 before any solve on
+ * 5. Community solve stat: GET /api/community is 0/0 before any solve on
  *    a day, and 1 finisher averaging that day's minMoves after the solve.
  *
  * The fake clock is a Date override (see the generated preload) driven by
