@@ -12,6 +12,8 @@
  * 4. Pre-epoch guard — on the day before the epoch, the scheduler and the
  *    install trigger must create NO post at all (regression: the 29 Nov
  *    2026 install created a "Game #0" post).
+ * 5. Community solve stat — GET /api/community is 0/0 before any solve on
+ *    a day, and 1 finisher averaging that day's minMoves after the solve.
  *
  * The fake clock is a Date override (see the generated preload) driven by
  * a date file the test rewrites between days — no game code is touched.
@@ -228,6 +230,7 @@ try {
 
     // --- 1. Three consecutive days, third day earns the Stargazer flair ---
     console.log('\n[1] Flair milestone: three consecutive days');
+    let lastMinMoves = 0;
     for (let day = 0; day < DAYS.length; day += 1) {
       const date = DAYS[day];
       writeFileSync(FAKE_DATE_FILE, `${date}\n`);
@@ -240,6 +243,21 @@ try {
       );
       const target = today.body?.target;
       const minMoves = today.body?.minMoves;
+      lastMinMoves = minMoves;
+      if (day === 0) {
+        const emptyCommunity = await api('/api/community');
+        check(
+          'day 1 before any solve: /api/community 200',
+          emptyCommunity.status === 200,
+          `got ${emptyCommunity.status}`
+        );
+        check(
+          'day 1 before any solve: 0 finishers, avg 0 moves',
+          emptyCommunity.body?.finishers === 0 &&
+            emptyCommunity.body?.avgMoves === 0,
+          JSON.stringify(emptyCommunity.body)
+        );
+      }
       const positions = Array.isArray(target)
         ? target.map((glyph) => glyphIndex(glyph))
         : [];
@@ -279,6 +297,25 @@ try {
       "setUserFlair called exactly once with '✦ Stargazer'",
       flairCalls.length === 1,
       `got ${flairCalls.length}: ${JSON.stringify(flairCalls)}`
+    );
+
+    // --- 1b. Community solve stat on day 3 (one finisher) ------------------
+    console.log('\n[1b] Community solve stat: /api/community after the day-3 solve');
+    const community = await api('/api/community');
+    check(
+      '/api/community 200',
+      community.status === 200,
+      `got ${community.status}`
+    );
+    check(
+      'day 3: 1 finisher',
+      community.body?.finishers === 1,
+      JSON.stringify(community.body)
+    );
+    check(
+      "day 3: average moves equals the day's minMoves",
+      community.body?.avgMoves === lastMinMoves,
+      `got ${JSON.stringify(community.body?.avgMoves)}, expected ${lastMinMoves}`
     );
 
     // --- 2. Scheduler: two runs, one post ---------------------------------

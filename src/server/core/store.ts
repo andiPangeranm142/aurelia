@@ -23,6 +23,7 @@
  */
 import { redis } from '@devvit/web/server';
 import type { PlayerStats } from '../../shared/api';
+import { summarizeCommunity, type CommunitySummary } from '../../shared/community';
 
 /** A player's finished game for one day. */
 export type PlayRecord = {
@@ -393,6 +394,25 @@ export const getLeaderboardMeta = async (
   parseLeaderboardMeta(
     await redis.hGet(leaderboardMetaKey(date), userId)
   );
+
+/**
+ * Community solve summary for a day: finisher count + mean moves, read
+ * from the daily leaderboard meta hash (one entry per finisher, written at
+ * solve time). Read-only — no write path, no scoring path.
+ */
+export const getCommunitySolves = async (
+  date: string
+): Promise<CommunitySummary> => {
+  const meta = await redis.hGetAll(leaderboardMetaKey(date));
+  const moves: number[] = [];
+  for (const raw of Object.values(meta)) {
+    const parsed = parseLeaderboardMeta(raw);
+    if (parsed !== undefined) {
+      moves.push(parsed.moves);
+    }
+  }
+  return summarizeCommunity(moves);
+};
 
 // ---------------------------------------------------------------------------
 // All-time streak leaderboard

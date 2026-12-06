@@ -4,10 +4,12 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type {
+  CommunityResponse,
   LeaderboardEntry,
   StreakLeaderboardEntry,
 } from '../../shared/api';
 import {
+  fetchCommunity,
   fetchLeaderboard,
   fetchStreakLeaderboard,
   toErrorMessage,
@@ -62,6 +64,9 @@ export const LeaderboardPanel = () => {
   const [daily, setDaily] = useState<LeaderboardEntry[] | undefined>(undefined);
   const [dailyMe, setDailyMe] = useState<LeaderboardEntry | undefined>(undefined);
   const [dailyTotal, setDailyTotal] = useState(0);
+  const [community, setCommunity] = useState<CommunityResponse | undefined>(
+    undefined
+  );
   const [streaks, setStreaks] = useState<StreakLeaderboardEntry[] | undefined>(
     undefined
   );
@@ -75,6 +80,12 @@ export const LeaderboardPanel = () => {
         setDaily(response.entries);
         setDailyMe(response.me);
         setDailyTotal(response.totalPlayers);
+        try {
+          setCommunity(await fetchCommunity());
+        } catch {
+          // The community line is decorative; a failed fetch must not
+          // break the leaderboard.
+        }
       } else {
         const response = await fetchStreakLeaderboard();
         setStreaks(response.entries);
@@ -98,6 +109,16 @@ export const LeaderboardPanel = () => {
           setDaily(response.entries);
           setDailyMe(response.me);
           setDailyTotal(response.totalPlayers);
+          void fetchCommunity()
+            .then((communityResponse) => {
+              if (!cancelled) {
+                setCommunity(communityResponse);
+              }
+            })
+            .catch(() => {
+              // The community line is decorative; a failed fetch must not
+              // break the leaderboard.
+            });
           setError('');
           setLoading(false);
         })
@@ -201,6 +222,13 @@ export const LeaderboardPanel = () => {
               <p className="mt-3 text-center text-base text-muted">
                 {dailyTotal} {dailyTotal === 1 ? 'player' : 'players'} today
               </p>
+              {community !== undefined && community.finishers > 0 ? (
+                <p className="mt-1 text-center text-base text-muted">
+                  {community.finishers}{' '}
+                  {community.finishers === 1 ? 'stargazer' : 'stargazers'}{' '}
+                  aligned today, averaging {community.avgMoves} moves.
+                </p>
+              ) : undefined}
             </>
           ) : (
             <EmptyState

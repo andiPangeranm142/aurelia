@@ -4,7 +4,7 @@
 
 Every day at midnight UTC, the same alignment is dealt to every player — one shared sky, one shared ceremony. Drag the three brass rings of the astrolabe until each glyph meets the golden marker, watch the rings lock gold one by one, and keep your streak alive.
 
-- **App:** https://developers.reddit.com/apps/gilded-astrolabe (v0.0.6)
+- **App:** https://developers.reddit.com/apps/gilded-astrolabe (v0.0.8)
 - **Repo:** https://github.com/andiPangeranm142/aurelia
 
 ## How to play
@@ -20,6 +20,8 @@ Every day at midnight UTC, the same alignment is dealt to every player — one s
 - **A new sky every day** — the target triple is picked by a date seed from a 50-day no-repeat rotation, so every player gets the same three glyphs each day. Starting offsets are date-seeded too, and difficulty cycles easy / medium / hard.
 - **A tactile instrument, not a quiz** — drag-to-rotate with snap + inertia, tap-to-nudge fallback, keyboard nudging, ring lock with a gold shimmer and a soft chime.
 - **Streaks & flair** — play consecutive days to build a streak. Hit 3, 7, or 30 days and the app awards you a subreddit flair: ✦ Stargazer, ✦ Celestial Navigator, ✦ Master of the Heavens.
+- **How to play overlay** — first visit shows a 3-step overlay (drag or nudge, rings lock gold at the marker, fewest moves wins); a "How to play" button in the header reopens it any time. The flag lives in localStorage (`aurelia:howto-seen`).
+- **Community solve stat** — under the daily leaderboard: how many stargazers aligned today and their average moves (read-only `GET /api/community`, aggregated from the leaderboard meta already in Redis).
 - **Leaderboards** — daily leaderboard (score, ties broken by finish time) and an all-time longest-streak board, with Snoovatar avatars.
 - **Player stats** — games played, average score, best streak, perfect days, average moves.
 - **Yesterday's alignment** — missed a day? See yesterday's target glyphs, starting positions, difficulty, and minimum moves.
@@ -30,15 +32,16 @@ Every day at midnight UTC, the same alignment is dealt to every player — one s
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Full game plays end to end | Working | Local playtest (real API router + client bundle): 420/450, 9 moves = minimum, PERFECT, Rank #1, streak 1 — `playtest/summary.json`, screenshots in `playtest/shots/` |
-| Unit tests | 16/16 pass | `npm run test:unit` |
-| Stub test (3-day streak + scheduler) | 27/27 assertions pass | `npm run test:stub` — streak 1→2→3, `setUserFlair` once with ✦ Stargazer, scheduler ×2 → 1 post |
+| Full game plays end to end | Working | Local playtest (real API router + client bundle): 420/450, 4 moves = minimum, PERFECT, Rank #1, streak 1 — `playtest/summary.json`, screenshots in `playtest/shots/` |
+| Unit tests | 19/19 pass | `npm run test:unit` |
+| Stub test (3-day streak + scheduler + community) | 32/32 assertions pass | `npm run test:stub` — streak 1→2→3, `setUserFlair` once with ✦ Stargazer, scheduler ×2 → 1 post, `/api/community` 0/0 before a solve and 1 finisher at minMoves after |
 | 50-day rotation, no repeats | PASS | `npm run verify:rotation` — 50 unique triples, split 17/17/16, day 51 repeats day 1 |
 | Typecheck / lint / build | Clean | `npx tsc --noEmit`, `npm run lint`, `npm run build` (exit 0) |
 | Zero external requests | Verified | Fonts self-hosted (Fontsource `.woff2` in `dist/client/`); no external `src=`/`href=`/`url()` in built HTML/CSS |
 | Mobile 390px | No overflow | `documentElement.scrollWidth` = 390 (game + results); astrolabe 340px; nudge buttons 44px |
-| Console errors | 0 | Full local playtest: 0 console errors, 0 page errors |
-| App uploaded | v0.0.7 | `devvit upload` (CLI exit 0); `devvit install r/gilded_astrolabe_dev gilded-astrolabe@0.0.7` — version-update install, no uninstall; `devvit list installs` confirms `gilded_astrolabe_dev (v0.0.7)`; https://developers.reddit.com/apps/gilded-astrolabe |
+| Console errors | 8 (stub-only) | Full local playtest: 8 console errors, all Journeys telemetry POSTs returning 500 in the local stub (no Devvit runtime there); 0 page errors; every game API call 200 |
+| How to Play overlay + community solve stat | Fixed in v0.0.8 | First-visit overlay shown on mobile + desktop, dismissed, reopened from the header button (playtest `howto.*` all true, `howto-mobile.png` / `howto-desktop.png`); `/api/community` 0/0 before a solve, 1 finisher averaging 4 moves after, and the line "1 stargazer aligned today, averaging 4 moves." renders under the leaderboard (`leaderboard-desktop.png`) |
+| App uploaded | v0.0.8 | `devvit upload` (CLI exit 0); `devvit install r/gilded_astrolabe_dev gilded-astrolabe@0.0.8` — version-update install, no uninstall; `devvit list installs` confirms `gilded_astrolabe_dev (v0.0.8)`; https://developers.reddit.com/apps/gilded-astrolabe |
 | Journeys telemetry + PERFECT pill | Fixed in v0.0.7 | `permissions.journeys: true` added to `devvit.json` (baseline `devvit logs` 12h: 8× "Denied: Journey telemetry..." 08:03–08:26 WIB; none after the 08:52 WIB install — weak evidence, no plays since; receipts need 5 Dec plays). PERFECT pill now renders from server-authoritative `GameResult.perfect` (`isPerfectSolve`, moves ≤ minMoves + 3); QA playtest: perfect solve 6/6 → pill + 425/450, non-perfect 12/6 → no pill, 300/450. |
 | Independent QA review | FIX → fixed | Fresh reviewer, 33/40 heuristics, 0× P0; all findings F2–F12 fixed in `9d98f0f` — see `../polish.md` |
 

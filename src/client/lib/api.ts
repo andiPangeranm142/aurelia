@@ -4,6 +4,7 @@
  * user-facing Error when the request fails.
  */
 import type {
+  CommunityResponse,
   LeaderboardResponse,
   ShareCommentRequest,
   ShareCommentResponse,
@@ -71,6 +72,9 @@ export const fetchLeaderboard = (): Promise<LeaderboardResponse> =>
 
 export const fetchStreakLeaderboard = (): Promise<StreakLeaderboardResponse> =>
   requestJson<StreakLeaderboardResponse>('/api/leaderboard/streaks');
+
+export const fetchCommunity = (): Promise<CommunityResponse> =>
+  requestJson<CommunityResponse>('/api/community');
 
 export const fetchYesterday = (): Promise<YesterdayResponse> =>
   requestJson<YesterdayResponse>('/api/yesterday');

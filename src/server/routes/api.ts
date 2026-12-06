@@ -15,6 +15,7 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import type {
+  CommunityResponse,
   ErrorResponse,
   GameResult,
   LeaderboardEntry,
@@ -46,6 +47,7 @@ import { ensurePinnedComment, PINNED_COMMENT_TEXT } from '../core/pin';
 import {
   addLeaderboardEntry,
   emptyPlayerStats,
+  getCommunitySolves,
   getLeaderboardMeta,
   getLeaderboardRank,
   getLeaderboardSize,
@@ -464,6 +466,21 @@ api.get('/leaderboard/streaks', async (c) => {
   return c.json<StreakLeaderboardResponse>({
     type: 'streak-leaderboard',
     entries,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/community — today's community solve stat (read-only aggregate)
+// ---------------------------------------------------------------------------
+
+api.get('/community', async (c) => {
+  const date = utcDateString();
+  const summary = await getCommunitySolves(date);
+  return c.json<CommunityResponse>({
+    type: 'community',
+    date,
+    finishers: summary.finishers,
+    avgMoves: summary.avgMoves,
   });
 });
 

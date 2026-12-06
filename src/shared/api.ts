@@ -137,6 +137,14 @@ export type StreakLeaderboardResponse = {
   entries: StreakLeaderboardEntry[];
 };
 
+/** Read-only community aggregate for today: finisher count + mean moves. */
+export type CommunityResponse = {
+  type: 'community';
+  date: string;
+  finishers: number;
+  avgMoves: number;
+};
+
 export type StatsResponse = {
   type: 'stats';
   stats: PlayerStats;

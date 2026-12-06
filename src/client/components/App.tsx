@@ -38,6 +38,38 @@ type SolveAttempt = {
   elapsedMs: number;
 };
 
+/** First-visit flag: the How to Play overlay shows until it is dismissed once. */
+const HOWTO_KEY = 'aurelia:howto-seen';
+
+const HowToOverlay = ({ onClose }: { onClose: () => void }) => (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center bg-midnight/90 p-6"
+    role="dialog"
+    aria-label="How to play"
+  >
+    <div className="animate-slide-up flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-track bg-panel p-6">
+      <h2 className="font-display text-2xl font-bold text-ivory">How to play</h2>
+      <ol className="flex list-decimal flex-col gap-2 pl-5 font-body text-lg leading-relaxed text-ivory">
+        <li>
+          Drag a ring, or tap the chevrons to nudge it one step at a time.
+        </li>
+        <li>
+          A ring locks gold when its glyph meets the golden marker at the
+          top.
+        </li>
+        <li>Align all three rings. Fewest moves wins.</li>
+      </ol>
+      <button
+        type="button"
+        onClick={onClose}
+        className="cursor-pointer rounded-full bg-gold px-4 py-3 font-display text-base font-bold text-midnight transition hover:bg-bright-gold active:scale-95"
+      >
+        Start aligning
+      </button>
+    </div>
+  </div>
+);
+
 export const App = () => {
   const [today, setToday] = useState<TodayResponse | undefined>(undefined);
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
@@ -50,9 +82,26 @@ export const App = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [result, setResult] = useState<GameResult | undefined>(undefined);
+  const [showHowTo, setShowHowTo] = useState(() => {
+    // First visit only: read once at mount, never in an effect.
+    try {
+      return window.localStorage.getItem(HOWTO_KEY) === null;
+    } catch {
+      return false;
+    }
+  });
   const startedAtRef = useRef<number | undefined>(undefined);
   const lastAttemptRef = useRef<SolveAttempt | undefined>(undefined);
   const journeyEndedRef = useRef(false);
+
+  const closeHowTo = useCallback(() => {
+    setShowHowTo(false);
+    try {
+      window.localStorage.setItem(HOWTO_KEY, '1');
+    } catch {
+      // Ignore storage failures.
+    }
+  }, []);
 
   const applyToday = useCallback((response: TodayResponse) => {
     setToday(response);
@@ -263,6 +312,7 @@ export const App = () => {
 
   return (
     <div className="relative min-h-screen bg-midnight pb-10">
+      {showHowTo ? <HowToOverlay onClose={closeHowTo} /> : undefined}
       <div className="starfield pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
       <main className="relative mx-auto flex w-full max-w-[640px] flex-col gap-4 px-4 pt-6">
         {/* Header */}
@@ -286,6 +336,13 @@ export const App = () => {
               </span>
             ) : undefined}
           </p>
+          <button
+            type="button"
+            onClick={() => setShowHowTo(true)}
+            className="mt-2 cursor-pointer rounded-full border border-brass px-3 py-1.5 font-display text-xs font-bold tracking-wide text-gold transition hover:bg-track active:scale-95"
+          >
+            How to play
+          </button>
         </header>
 
         {finished && result !== undefined ? (
